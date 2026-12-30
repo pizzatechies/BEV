@@ -7,7 +7,7 @@ One page, no build step. Open `index.html` in a browser, or put the whole folder
 Search `index.html` for `todo`. Each placeholder is marked with it, and shows on the page with a dashed outline:
 
 - Email address: change `hello@example.com` in the two links **and** in `data-email` on the form
-- About text, registered address and company number
+- About text
 
 Then read the services, project stages and format notes as if a client were holding you to them. They are
 drafts written from general packaging knowledge, not from your company's records.
