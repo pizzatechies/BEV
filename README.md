@@ -46,4 +46,6 @@ LABELS=labels python studio/render_packs.py out/packs
 LABELS=labels python studio/render_scenes.py out/scenes formats
 ```
 
+The `line` scene writes 24 numbered frames, which `ffmpeg` joins into `images/line.mp4` and `images/line.webm`.
+
 Fonts: Sofia Sans, under the SIL Open Font License (`fonts/OFL.txt`).

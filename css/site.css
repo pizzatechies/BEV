@@ -34,7 +34,7 @@ section{padding-inline:var(--edge)}
 .skip:focus{left:8px}
 .small{font-size:15px;line-height:1.4}
 .intro{max-width:64ch;margin-top:14px;font-size:20px}
-.todo{padding:0 .25em;background:var(--white);color:var(--ink);outline:1.5px dashed var(--jungle);outline-offset:-1.5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.todo{padding:0 .1em;background:var(--white);color:var(--ink);outline:1.5px dashed var(--jungle);outline-offset:-1.5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 
 .button{display:inline-block;padding:11px 22px;border:2px solid var(--jungle);border-radius:99px;background:var(--jungle);color:var(--white);font:650 17px/1.3 "Sofia Sans",system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;transition:background-color .2s,color .2s,transform .2s var(--settle)}
 .button:hover{background:var(--deep);transform:translateY(-2px)}
@@ -185,6 +185,8 @@ footer{display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding:36px
   .motion{order:4}
 }
 @media(max-width:420px){
+  .tag{padding-inline:0}
+  .fit{font-size:clamp(12.5px,3.6vw,14px)}
   .top{column-gap:10px}
   .top .button{padding:9px 13px;font-size:16px}
   .top nav{justify-content:space-between;gap:10px;font-size:16px}
