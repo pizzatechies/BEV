@@ -1,6 +1,7 @@
 # Beverage packaging consultancy website: design
 
-Status: approved 2026-12-30.
+Status: approved 2026-12-30. The look was changed by the owner the same day: see "Revised look", which
+replaces the line drawings and the drink-coloured theme described further down.
 
 ## Intent
 
@@ -48,3 +49,18 @@ the chosen drink. Works equally well on phones.
 - The glass bottle drawn changes with the drink (longneck, juice, wine, spirits).
 - Type: Sofia Sans, whose DIN-style letters come from technical drawing, self-hosted.
 - Ink is a dark bottle green. Light theme only.
+
+## Revised look
+
+The owner asked for realistic photos, a realistic site with more animation, and a jungle green and golden
+yellow theme.
+
+- Jungle green (`#0b5d41`, deep `#062f22`) and golden yellow (`#ffc526`) are fixed. The drink's colour now
+  shows only inside the packs and on their labels.
+- Packs are photorealistic renders, all through one camera so they stay to scale. They are made in Blender
+  because the images are then the owner's outright, with no licence limits and no real brands.
+- Verdicts are shown by how full the pack is: full, half full, or empty and unprinted, always with a label.
+- Movement: packs land and fill, leaves shift with the pointer, light drifts, photos open on scroll, a filling
+  line video loops, and a can rides along the project stages.
+- One button in the header stops all of it. It starts stopped when the device asks for reduced motion.
+- The team photo stays a placeholder: a made-up team would mislead clients.

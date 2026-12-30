@@ -14,15 +14,12 @@
     pouch: { name: 'Pouch', many: 'pouches' },
   };
 
-  const INK = '#0e2e27';
-  const WHITE = '#ffffff';
-
+  // `color` is the dot beside each drink's name.
   Site.drinks = {
     sparkling: {
       name: 'Sparkling',
       many: 'sparkling drinks',
       color: '#ff7a93',
-      text: INK,
       lead: 'Pressure decides it',
       why: 'A carbonated drink pushes outwards on its pack from filling to opening, and pushes harder when it gets warm. The pack has to hold gas as well as liquid.',
       packs: {
@@ -38,7 +35,6 @@
       name: 'Juice',
       many: 'juice',
       color: '#ff9226',
-      text: INK,
       lead: 'Heat and oxygen decide it',
       why: 'How the juice is made safe comes first: hot filled, aseptic, or chilled and pressure treated. Each one rules some packs out. Oxygen then sets how long colour and vitamin C last.',
       packs: {
@@ -54,7 +50,6 @@
       name: 'Dairy or plant-based',
       many: 'dairy or plant-based drinks',
       color: '#f0d3a0',
-      text: INK,
       lead: 'Heat treatment and light decide it',
       why: 'These drinks are low in acid, so they are either kept cold with a short life or sterilised for the shelf. Light also spoils the flavour of milk quickly.',
       packs: {
@@ -70,7 +65,6 @@
       name: 'Beer',
       many: 'beer',
       color: '#f5ad1b',
-      text: INK,
       lead: 'Oxygen and light decide it',
       why: 'Traces of oxygen picked up at filling make beer taste stale. Light reacts with hops and gives a skunky flavour. The pack, and the filling line, have to keep both out.',
       packs: {
@@ -86,7 +80,6 @@
       name: 'Wine',
       many: 'wine',
       color: '#8a1740',
-      text: WHITE,
       lead: 'Time decides it',
       why: 'Wine that will be drunk young can go in many packs. Wine meant to age needs glass and a closure that lets in very little oxygen, at a steady rate.',
       packs: {
@@ -102,7 +95,6 @@
       name: 'Spirits',
       many: 'spirits',
       color: '#d98032',
-      text: INK,
       lead: 'Alcohol strength decides it',
       why: 'Strong alcohol can soften plastics, liners and seals, and pull flavour out of them. Everything the liquid touches has to be tested at the real strength.',
       packs: {
@@ -118,7 +110,6 @@
       name: 'Coffee',
       many: 'ready-to-drink coffee',
       color: '#63381f',
-      text: WHITE,
       lead: 'Low acidity decides it',
       why: 'Ready-to-drink coffee has too little acid to protect itself. It is either kept cold or fully sterilised for the shelf, and oxygen soon flattens the aroma.',
       packs: {
