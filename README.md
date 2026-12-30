@@ -1,15 +1,24 @@
 # Beverages Africa Limited website
 
-One page, no build step. Open `index.html` in a browser, or put the whole folder on any web host.
+Six pages, no build step. Open `index.html` in a browser, or put the whole folder on any web host.
 
-## Before it goes live
+| Page | File |
+| --- | --- |
+| Home, with the format finder | `index.html` |
+| Services | `services.html` |
+| How we work | `how-we-work.html` |
+| FAQs | `faq.html` |
+| About | `about.html` |
+| Send an enquiry | `enquiry.html` |
 
-Search `index.html` for `todo`. Each placeholder is marked with it, and shows on the page with a dashed outline:
+The header and footer are repeated in all six files. Change them in every file; `npm test` fails if one differs.
 
-- About text
+## Still to do
 
-Then read the services, project stages and format notes as if a client were holding you to them. They are
-drafts written from general packaging knowledge, not from your company's records.
+- `about.html` says only what the rest of the site already says. The page has a hidden "Who we are" section
+  ready for founders, location and memberships: search the file for "To add your story".
+- Read the services, project stages, FAQs and format notes as if a client were holding you to them. They are
+  drafts written from general packaging knowledge, not from your company's records.
 
 ## Hosting on GitHub Pages
 
@@ -19,19 +28,33 @@ minute or two, and every push to that branch updates it.
 
 ## Getting enquiries
 
-Enquiries go to `info@beveragesafricaltd.com`. To change that, edit the two links and `data-email` on the form in
-`index.html`.
+Enquiries go to `info@beveragesafricaltd.com`. To change that, search every page and
+`js/faq.js` for the address. The form's own copy is `data-email` in `enquiry.html`.
 
 As it stands, "Send an enquiry" opens the visitor's email app with the message written, and shows the text
 to copy in case it doesn't. To receive enquiries directly, put the address of a form service that accepts
 JSON (Formspree, for example) in `data-endpoint` on the form.
+
+What a visitor picks in the finder, or asks the assistant about, is filled in for them on the enquiry page.
+
+## The assistant
+
+"Ask a question" opens an assistant that answers from the FAQs in `js/faq.js` and the format notes in `js/data.js`.
+It runs in the visitor's browser: it matches words, it doesn't use an AI model, it costs nothing, and nothing typed
+is sent anywhere. If it has no written answer, it says so and offers to pass the question to you.
+
+To teach it something, add an entry to `js/faq.js`. `words` are single words that point to that answer and
+`phrases` are exact runs of words. `chatOnly: true` keeps an entry off the FAQs page. Add the question to
+`tests/assistant.test.js` too, so that later edits can't break it.
 
 ## Where things are
 
 | To change | Edit |
 | --- | --- |
 | Drinks, verdicts and notes in the format finder | `js/data.js` |
-| Wording everywhere else | `index.html` |
+| Questions and answers, on the FAQs page and in the assistant | `js/faq.js` |
+| How the assistant matches questions, and its window | `js/assistant.js`, `js/chat.js` |
+| Wording everywhere else | the page's `.html` file |
 | Colours (jungle green, golden yellow), type, layout | `css/site.css` |
 | Movement | `js/motion.js` |
 | Photos | `images/` |
@@ -39,7 +62,8 @@ JSON (Formspree, for example) in `data-endpoint` on the form.
 ## Tests
 
 `npm test` needs only Node. It checks that every drink and pack has a verdict, a note and its photos, that
-text is readable on the theme colours, and that enquiry messages arrive intact.
+text is readable on the theme colours, that enquiry messages arrive intact, that the pages match and every link
+works, and that the assistant gives the right answer to more than 100 questions.
 
 ## Logo
 

@@ -1,13 +1,15 @@
 // All movement that is not a direct answer to a click: drifting leaves and light, the filling line,
 // photos that open as they arrive, the can that travels along the project stages, and the logo's wheels.
 // Visitors can stop it with the button in the header, and it starts stopped for anyone whose
-// device asks for reduced motion.
+// device asks for reduced motion. Their choice holds on every page. This file loads before the page
+// is drawn, so a stopped page never starts moving.
 (function (root) {
   const Site = (root.Site = root.Site || {});
   const page = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let on = !reduced.matches;
+  let on = Site.store.get('motion') ?? !reduced.matches;
   Site.moving = () => on;
+  page.classList.toggle('still', !on);
 
   document.addEventListener('DOMContentLoaded', () => {
     const video = document.getElementById('line-video');
@@ -21,15 +23,18 @@
       page.classList.toggle('still', !on);
       button.setAttribute('aria-label', on ? 'Pause motion' : 'Play motion');
       button.title = on ? 'Pause motion' : 'Play motion';
-      if (on) video.play().catch(() => {});
-      else video.pause();
+      if (on) video?.play().catch(() => {});
+      else video?.pause();
     }
-    button.addEventListener('click', () => setMotion(!on));
+    button.addEventListener('click', () => {
+      setMotion(!on);
+      Site.store.set('motion', on);
+    });
     reduced.addEventListener('change', () => setMotion(!reduced.matches));
 
     // Specks of golden light in the leaves.
     const motes = document.querySelector('.motes');
-    motes.innerHTML = Array.from({ length: 22 }, (_, i) => {
+    if (motes) motes.innerHTML = Array.from({ length: 22 }, (_, i) => {
       const spread = (n) => ((i * n) % 100);
       return `<i style="left:${spread(37.7)}%;top:${10 + spread(53.3) * 0.8}%;--s:${3 + (i % 5) * 1.6}px;--t:${11 + (i % 7) * 2.4}s;--d:${-(i * 1.7) % 20}s"></i>`;
     }).join('');
@@ -40,8 +45,9 @@
       queued = false;
       const y = scrollY;
       page.classList.toggle('scrolled', y > 40);
-      if (on && y < innerHeight * 1.5) scene.style.transform = `translate3d(${px * -18}px,${py * -12 + y * 0.18}px,0) scale(1.08)`;
+      if (on && scene && y < innerHeight * 1.5) scene.style.transform = `translate3d(${px * -18}px,${py * -12 + y * 0.18}px,0) scale(1.08)`;
       if (on) logo.style.setProperty('--turn', y * 0.2);
+      if (!stages) return;
       const box = stages.getBoundingClientRect();
       const progress = Math.min(1, Math.max(0, (innerHeight * 0.72 - box.top) / (box.height * 0.8)));
       stages.style.setProperty('--p', progress);

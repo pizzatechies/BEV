@@ -64,3 +64,16 @@ yellow theme.
   line video loops, and a can rides along the project stages.
 - One button in the header stops all of it. It starts stopped when the device asks for reduced motion.
 - The team photo stays a placeholder: a made-up team would mislead clients.
+
+## Revised structure
+
+The owner asked for About on its own page, a multipage site, and an AI chatbot for the FAQs.
+
+- Pages: Home (finder), Services, How we work, FAQs, About, Send an enquiry. Plain files with a repeated header and
+  footer, checked by a test, so there is still no build step.
+- A new page fills up from the bottom under a fixed header. A choice made in the finder, a paused page and the
+  assistant's conversation carry over for the visit, in the browser only.
+- About uses only facts the owner has given. There is no visible placeholder; a hidden section is ready for more.
+- The assistant answers from written FAQs and the finder's own notes, in the browser. A generative model needs a
+  secret key, which a static site cannot hide, so it would need a small server. The window says the answers are
+  automated. `Site.reply(question, memory)` is the one function to replace if a model is added later.
