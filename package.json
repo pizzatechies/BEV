@@ -1,5 +1,5 @@
 {
-  "name": "packaging-consultancy-site",
+  "name": "beverages-africa-site",
   "private": true,
   "scripts": {
     "test": "node --test",

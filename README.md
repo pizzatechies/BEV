@@ -1,4 +1,4 @@
-# Packaging consultancy website
+# Beverages Africa Limited website
 
 One page, no build step. Open `index.html` in a browser, or put the whole folder on any web host.
 
@@ -6,7 +6,6 @@ One page, no build step. Open `index.html` in a browser, or put the whole folder
 
 Search `index.html` for `todo`. Each placeholder is marked with it, and shows on the page with a dashed outline:
 
-- Company name (header, About, footer, and the page title at the top of the file)
 - Email address: change `hello@example.com` in the two links **and** in `data-email` on the form
 - About text, team photo, registered address and company number
 
