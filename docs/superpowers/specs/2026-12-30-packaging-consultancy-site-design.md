@@ -77,3 +77,15 @@ The owner asked for About on its own page, a multipage site, and an AI chatbot f
 - The assistant answers from written FAQs and the finder's own notes, in the browser. A generative model needs a
   secret key, which a static site cannot hide, so it would need a small server. The window says the answers are
   automated. `Site.reply(question, memory)` is the one function to replace if a model is added later.
+
+## AI answers
+
+The owner then asked for a real AI model.
+
+- Claude answers from the same FAQs and notes, through a small Node server on Render's free plan. GitHub Pages
+  cannot keep a key secret.
+- The model returns text plus names of drinks, packs and pages. The site turns those names into its own links and
+  pictures, so the model cannot add a link of its own.
+- It never states prices, timings, clients or other facts about the company that are not on the site.
+- Written answers remain the fallback, so a sleeping or broken server is never a dead end.
+- The window says that answers are written by AI and can be wrong.

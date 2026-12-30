@@ -4,6 +4,10 @@
   const { reply, store, showPack, shotHtml, packs, drinks, fits } = Site;
   const START = ['Can I put wine in a can?', 'How much does it cost?', 'I don’t have a filling line'];
   const OTHERS = ['Which pack is the most sustainable?', 'How long does a project take?', 'What do you need from me to start?'];
+  const askAI = Site.connectAI();
+  const ABOUT = askAI
+    ? 'Answers by AI (Claude), which can be wrong. Don’t share private details.'
+    : 'Automated answers from our FAQs and format notes';
   const WELCOME = { text: 'Hello. Ask me which pack suits your drink, how a project runs, or what it takes to start.', chips: START };
 
   const make = (tag, props = {}, ...children) => {
@@ -20,7 +24,7 @@
   box.innerHTML = `
     <div class="chat-panel" id="chat-panel" role="dialog" aria-labelledby="chat-title" aria-describedby="chat-about" hidden>
       <div class="chat-head">${mark}
-        <div><h2 id="chat-title">Packaging assistant</h2><p id="chat-about">Automated answers from our FAQs and format notes</p></div>
+        <div><h2 id="chat-title">Packaging assistant</h2><p id="chat-about">${ABOUT}</p></div>
         <button class="chat-close" type="button" aria-label="Close the assistant"></button>
       </div>
       <div class="chat-log" role="log" aria-label="Conversation" tabindex="0"></div>
@@ -95,15 +99,20 @@
     save();
     // Questions sent quickly are answered in order.
     busy = busy.then(async () => {
-      const { memory, suggest, text, links, packs: shown } = reply(asked, state.memory);
-      state.memory = memory;
+      const written = reply(asked, state.memory);
       const thinking = make('div', { className: 'thinking', innerHTML: mark });
-      if (Site.moving()) {
+      if (askAI || Site.moving()) {
         log.append(thinking);
         log.scrollTop = log.scrollHeight;
-        await new Promise((done) => setTimeout(done, 650));
-        thinking.remove();
       }
+      const answered = askAI
+        ? await askAI(asked, state.entries, state.memory, written, () => {
+          thinking.append(make('p', { textContent: 'The assistant is starting up. This can take a minute.' }));
+        })
+        : await new Promise((done) => { setTimeout(done, Site.moving() ? 650 : 0, written); });
+      thinking.remove();
+      const { memory, suggest, text, links, packs: shown } = answered;
+      state.memory = memory;
       const entry = { text, links, packs: shown, drink: memory.drink, chips: suggest ? OTHERS : [] };
       state.entries.push(entry);
       add(entry);

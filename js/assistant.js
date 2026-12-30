@@ -118,6 +118,35 @@
     return { id: 'pack', text: `${text}\nWhich drink is it for?`, links: [], memory: { pack: ids[0] } };
   }
 
+  const passOn = (question) => ['Send this question', `enquiry.html?message=${encodeURIComponent(question.trim().slice(0, 300))}`];
+
+  const PAGES = {
+    finder: ['Open the format finder', 'index.html'],
+    services: ['See our services', 'services.html'],
+    'how-we-work': ['See how we work', 'how-we-work.html'],
+    faq: ['Read the FAQs', 'faq.html'],
+    about: ['About us', 'about.html'],
+    enquiry: ['Send an enquiry', 'enquiry.html'],
+  };
+
+  // Turns the AI's answer into the same shape as a written one. It names drinks, packs and pages, and
+  // anything the site doesn't know is dropped, so it can't put a link or picture of its own on the page.
+  Site.fromAI = (question, said, memory = {}) => {
+    const drink = Object.hasOwn(Site.drinks, said.drink) ? said.drink : undefined;
+    const packs = (Array.isArray(said.packs) ? said.packs : []).filter((p) => Object.hasOwn(Site.packs, p)).slice(0, 2);
+    const links = [];
+    if (drink && packs.length) links.push(...rate(drink, packs).links);
+    else if (Object.hasOwn(PAGES, said.page)) links.push(PAGES[said.page]);
+    if (said.passOn) links.splice(1, 1, passOn(question));
+    return {
+      id: 'ai',
+      text: String(said.text).replace(/\n{2,}/g, '\n').trim(),
+      links,
+      packs: drink ? packs : [],
+      memory: { ...memory, ...(drink && { drink }), ...(packs[0] && { pack: packs[0] }) },
+    };
+  };
+
   // `memory` is what the last answer was about, so "what about glass?" makes sense.
   Site.reply = (question, memory = {}) => {
     const text = plain(question).split(' ').map(spelt).join(' ');
@@ -140,7 +169,7 @@
     return {
       id: 'unknown',
       text: 'I don’t have a written answer to that. You can send your question to the team, or try one of these.',
-      links: [['Send this question', `enquiry.html?message=${encodeURIComponent(question.trim().slice(0, 300))}`]],
+      links: [passOn(question)],
       suggest: true,
       memory,
     };

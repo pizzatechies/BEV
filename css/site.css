@@ -269,6 +269,8 @@ dd{max-width:62ch;font-size:19px}
 .chat-shots>div{display:grid;justify-items:center;gap:8px;padding:12px 18px 10px;border-radius:10px;background:#e6f0ea}
 .chat-shots .shot{display:block}
 .chat-shots .fit{margin:0}
+.thinking{display:flex;align-items:center;gap:14px}
+.still .thinking .wheel{animation-play-state:paused}
 .thinking .chat-mark{width:58px;fill:var(--jungle)}
 .thinking .wheel{animation:turn 1.4s linear infinite}
 .thinking .other{animation-direction:reverse}

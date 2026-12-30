@@ -39,13 +39,33 @@ What a visitor picks in the finder, or asks the assistant about, is filled in fo
 
 ## The assistant
 
-"Ask a question" opens an assistant that answers from the FAQs in `js/faq.js` and the format notes in `js/data.js`.
-It runs in the visitor's browser: it matches words, it doesn't use an AI model, it costs nothing, and nothing typed
-is sent anywhere. If it has no written answer, it says so and offers to pass the question to you.
+"Ask a question" opens an assistant. It can answer in two ways:
 
-To teach it something, add an entry to `js/faq.js`. `words` are single words that point to that answer and
-`phrases` are exact runs of words. `chatOnly: true` keeps an entry off the FAQs page. Add the question to
-`tests/assistant.test.js` too, so that later edits can't break it.
+- **Written answers**, in the visitor's browser, from the FAQs in `js/faq.js` and the format notes in `js/data.js`.
+  It matches words, costs nothing and sends nothing anywhere.
+- **AI answers**, written by Claude from the same FAQs and notes. A small server in `server/` holds the Claude key,
+  because anything on the website itself can be read by anyone.
+
+The website uses AI answers when `SERVER` in `js/ai.js` holds the server's address. If the server is asleep, over its
+limit or broken, the visitor gets the written answer instead.
+
+To teach it something, add an entry to `js/faq.js`. Both kinds of answer use it. `words` are single words that point to
+that answer and `phrases` are exact runs of words. `chatOnly: true` keeps an entry off the FAQs page. Add the question
+to `tests/assistant.test.js` too, so that later edits can't break it.
+
+### Putting the server online
+
+1. Create a key at [platform.claude.com](https://platform.claude.com), and set a monthly spending limit there.
+2. Open [this Render link](https://render.com/deploy?repo=https://github.com/pizzatechies/BEV), sign in, and paste the
+   key where it asks for `ANTHROPIC_API_KEY`. `render.yaml` fills in the rest. Never put the key in this repository.
+3. Put the server's address, without a slash at the end, in `SERVER` in `js/ai.js`.
+
+`/health` on the server shows whether it has a key, and the status code of the last failure: 401 means the key was
+rejected, 429 too many requests, and 400 often means the account has run out of credit.
+
+It answers up to 100 questions a day (`DAILY_QUESTIONS` in Render), 40 from one visitor. That count restarts with the
+server, so the spending limit in step 1 is the one to rely on. Questions are never written to the server's log.
+Changing the website's address means changing `ALLOWED_ORIGINS` in Render as well.
 
 ## Where things are
 
@@ -54,6 +74,7 @@ To teach it something, add an entry to `js/faq.js`. `words` are single words tha
 | Drinks, verdicts and notes in the format finder | `js/data.js` |
 | Questions and answers, on the FAQs page and in the assistant | `js/faq.js` |
 | How the assistant matches questions, and its window | `js/assistant.js`, `js/chat.js` |
+| What the AI is told, and its limits | `server/answer.js`, `server/limits.js` |
 | Wording everywhere else | the page's `.html` file |
 | Colours (jungle green, golden yellow), type, layout | `css/site.css` |
 | Movement | `js/motion.js` |
@@ -63,7 +84,8 @@ To teach it something, add an entry to `js/faq.js`. `words` are single words tha
 
 `npm test` needs only Node. It checks that every drink and pack has a verdict, a note and its photos, that
 text is readable on the theme colours, that enquiry messages arrive intact, that the pages match and every link
-works, and that the assistant gives the right answer to more than 100 questions.
+works, that the assistant gives the right answer to more than 100 questions, and that its server
+turns away anything it shouldn't answer.
 
 ## Logo
 

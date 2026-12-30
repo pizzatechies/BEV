@@ -1,0 +1,30 @@
+# Render reads this file to set up the assistant's server.
+# https://render.com/deploy?repo=https://github.com/pizzatechies/BEV
+services:
+  - type: web
+    name: beverages-africa-assistant
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --prefix server
+    startCommand: node server/index.js
+    healthCheckPath: /health
+    # Restart only when something the assistant uses has changed.
+    buildFilter:
+      paths:
+        - server/**
+        - js/data.js
+        - js/faq.js
+        - render.yaml
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # The website that may ask questions. Separate several with commas.
+      - key: ALLOWED_ORIGINS
+        value: https://pizzatechies.github.io
+      # The most questions answered in a day.
+      - key: DAILY_QUESTIONS
+        value: "100"
+      # Render asks for this one when you set the server up. Never write it in this file.
+      - key: ANTHROPIC_API_KEY
+        sync: false
