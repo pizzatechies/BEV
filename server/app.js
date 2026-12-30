@@ -21,7 +21,7 @@ async function readBody(request) {
   return body;
 }
 
-// Render's network puts the visitor's address in these headers.
+// Hosting companies pass the visitor's address on in one of these headers.
 const visitorOf = ({ headers, socket }) => headers['cf-connecting-ip'] || headers['x-forwarded-for']?.split(',')[0].trim() || socket.remoteAddress;
 
 module.exports = function app({ answer, allow, origins, log = console.error }) {

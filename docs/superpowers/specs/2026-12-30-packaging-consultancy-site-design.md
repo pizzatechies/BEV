@@ -82,8 +82,8 @@ The owner asked for About on its own page, a multipage site, and an AI chatbot f
 
 The owner then asked for a real AI model.
 
-- Claude answers from the same FAQs and notes, through a small Node server on Render's free plan. GitHub Pages
-  cannot keep a key secret.
+- Claude answers from the same FAQs and notes, through a small Node server. GitHub Pages cannot keep a key
+  secret. The owner does not want it on Render; the host is still to be chosen.
 - The model returns text plus names of drinks, packs and pages. The site turns those names into its own links and
   pictures, so the model cannot add a link of its own.
 - It never states prices, timings, clients or other facts about the company that are not on the site.

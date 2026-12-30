@@ -4,7 +4,7 @@ const app = require('./app.js');
 const answerWith = require('./answer.js');
 const limits = require('./limits.js');
 
-const { ANTHROPIC_API_KEY, ALLOWED_ORIGINS, DAILY_QUESTIONS, PORT = 10000 } = process.env;
+const { ANTHROPIC_API_KEY, ALLOWED_ORIGINS, DAILY_QUESTIONS, PORT = 8080 } = process.env;
 if (!ANTHROPIC_API_KEY) console.error('ANTHROPIC_API_KEY is not set, so the website will use its written answers.');
 
 app({

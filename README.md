@@ -56,16 +56,18 @@ to `tests/assistant.test.js` too, so that later edits can't break it.
 ### Putting the server online
 
 1. Create a key at [platform.claude.com](https://platform.claude.com), and set a monthly spending limit there.
-2. Open [this Render link](https://render.com/deploy?repo=https://github.com/pizzatechies/BEV), sign in, and paste the
-   key where it asks for `ANTHROPIC_API_KEY`. `render.yaml` fills in the rest. Never put the key in this repository.
+2. On any host that runs Node 22 or later, set up this repository with:
+   - build command: `npm ci --prefix server`
+   - start command: `node server/index.js`
+   - environment variable `ANTHROPIC_API_KEY`: the key. Type it into the host's settings, never into this repository.
 3. Put the server's address, without a slash at the end, in `SERVER` in `js/ai.js`.
 
 `/health` on the server shows whether it has a key, and the status code of the last failure: 401 means the key was
 rejected, 429 too many requests, and 400 often means the account has run out of credit.
 
-It answers up to 100 questions a day (`DAILY_QUESTIONS` in Render), 40 from one visitor. That count restarts with the
+It answers up to 100 questions a day (`DAILY_QUESTIONS` on the server), 40 from one visitor. That count restarts with the
 server, so the spending limit in step 1 is the one to rely on. Questions are never written to the server's log.
-Changing the website's address means changing `ALLOWED_ORIGINS` in Render as well.
+Changing the website's address means setting `ALLOWED_ORIGINS` on the server to the new one.
 
 ## Where things are
 
