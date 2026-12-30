@@ -39,6 +39,17 @@ JSON (Formspree, for example) in `data-endpoint` on the form.
 `npm test` needs only Node. It checks that every drink and pack has a verdict, a note and its photos, that
 text is readable on the theme colours, and that enquiry messages arrive intact.
 
+## Logo
+
+`images/logo/` holds the logo as SVG (any size, for print and signs) and PNG (for Word, email and social media):
+
+- `logo`: bottle and name side by side. `stacked`: the full company name underneath. `mark`: no name.
+- Plain names are for white or light backgrounds, `-on-dark` for green or dark ones. `-one-colour` and `-white`
+  use a single colour, for stamps, engraving or one-colour print.
+- `icon` is the square version for browser tabs and profile pictures.
+
+`python studio/logo.py` and `node studio/logo_png.js` redraw them.
+
 ## The pictures
 
 Every photo and the filling line video are 3D renders made for this site in Blender, with invented labels.

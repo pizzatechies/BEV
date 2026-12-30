@@ -46,7 +46,10 @@ section{padding-inline:var(--edge)}
 
 /* Header */
 .top{position:absolute;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:6px 26px;padding:14px var(--edge);color:var(--white)}
-.brand{margin-right:auto;font:800 30px/1 var(--display);text-decoration:none}
+.brand{margin-right:auto;text-decoration:none}
+.brand svg{display:block;height:48px;width:auto;overflow:visible;fill:currentColor;font:800 1px/1 var(--display)}
+.brand .wheel{fill:var(--golden);transform-box:fill-box;transform-origin:center;rotate:calc(var(--turn,0)*1deg)}
+.brand .other{rotate:calc(var(--turn,0)*-1deg)}
 .top nav{display:flex;gap:26px}
 .top nav a{padding-block:10px;text-decoration:none;font-weight:550}
 .top nav a:hover{color:var(--golden)}
@@ -190,7 +193,7 @@ footer{display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding:36px
   .top{column-gap:10px}
   .top .button{padding:9px 13px;font-size:16px}
   .top nav{justify-content:space-between;gap:10px;font-size:16px}
-  .brand{font-size:23px}
+  .brand svg{height:42px}
 }
 @media(max-width:350px){
   .top nav{gap:6px;font-size:14px}

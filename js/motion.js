@@ -1,5 +1,5 @@
 // All movement that is not a direct answer to a click: drifting leaves and light, the filling line,
-// photos that open as they arrive, and the can that travels along the project stages.
+// photos that open as they arrive, the can that travels along the project stages, and the logo's wheels.
 // Visitors can stop it with the button in the header, and it starts stopped for anyone whose
 // device asks for reduced motion.
 (function (root) {
@@ -14,6 +14,7 @@
     const button = document.getElementById('motion');
     const scene = document.querySelector('.scene');
     const stages = document.getElementById('stages');
+    const logo = document.querySelector('.top .brand');
 
     function setMotion(next) {
       on = next;
@@ -40,6 +41,7 @@
       const y = scrollY;
       page.classList.toggle('scrolled', y > 40);
       if (on && y < innerHeight * 1.5) scene.style.transform = `translate3d(${px * -18}px,${py * -12 + y * 0.18}px,0) scale(1.08)`;
+      if (on) logo.style.setProperty('--turn', y * 0.2);
       const box = stages.getBoundingClientRect();
       const progress = Math.min(1, Math.max(0, (innerHeight * 0.72 - box.top) / (box.height * 0.8)));
       stages.style.setProperty('--p', progress);
