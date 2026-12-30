@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node --test",
+    "teach": "node tools/teach.js",
     "start": "python3 -m http.server 8000"
   }
 }

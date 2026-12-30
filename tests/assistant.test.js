@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-for (const f of ['data', 'faq', 'assistant']) require(`../js/${f}.js`);
+for (const f of ['data', 'faq', 'asks', 'assistant']) require(`../js/${f}.js`);
 const { reply, faq, drinks, packs } = globalThis.Site;
 
 // What a visitor types, and the FAQ that should answer it.
@@ -10,7 +10,7 @@ const QUESTIONS = {
   saving: ['can you make my bottle cheaper', 'we want to reduce the cost of our current pack'],
   minimum: ['what is the minimum order', 'MOQ for printed cans?', 'can I order a small batch'],
   time: ['how long does it take', 'How soon can we launch?', 'what is the lead time for cans'],
-  copacker: ['I dont have a filling line', 'do you know any co-packers', 'who can fill my cans', 'where can I buy glass bottles', 'can you find a supplier'],
+  copacker: ['I dont have a filling line', 'do you know any co-packers', 'who can fill my cans', 'can you find a supplier'],
   trial: ['what is a line trial', 'do you do testing'],
   green: ['which pack is most sustainable', 'is PET recyclable?', 'which is better for the planet, glass or cans', 'are cartons recylable', 'I want eco friendly packaging'],
   labels: ['do you check labels', 'what are the labelling regulations in Kenya'],
@@ -21,7 +21,7 @@ const QUESTIONS = {
   new: ['I am launching a new drink', 'do you work with small brands', 'im a startup'],
   other: ['what about bottled water', 'can you help with iced tea'],
   shelf: ['how do I get a longer shelf life', 'when will my drink expire'],
-  sell: ['do you sell bottles', 'do you print cans'],
+  sell: ['do you sell bottles', 'where can I buy glass bottles', 'do you print cans'],
   artwork: ['can you design my label'],
   problem: ['my cans are leaking', 'why are my pouches swelling'],
   clients: ['who do you work with', 'do you have case studies'],
@@ -30,6 +30,12 @@ const QUESTIONS = {
   choose: ['which packaging should I use', 'what is the best pack'],
   contact: ['can I talk to someone', 'what is your phone number', 'whatsapp?', 'I have a complaint', 'what happens after I send an enquiry'],
   where: ['where are you based', 'do you work in Uganda'],
+  jobs: ['are you hiring', 'are there vacancies at your company'],
+  hotfill: ['can we fill the juice while it is hot'],
+  pasteurise: ['do i have to pasteurise it'],
+  closures: ['should we use a cork or a screw cap'],
+  'glass-colour': ['does brown glass protect better than clear'],
+  returnable: ['are refillable bottles a good idea'],
   robot: ['are you a real person', 'is this AI'],
   hello: ['hi', 'Hello there'],
   thanks: ['thanks!', 'ok thank you'],
@@ -104,7 +110,7 @@ test('"can" as a verb is not a pack', () => {
 });
 
 test('says so when it has no answer, and offers to pass the question on', () => {
-  for (const q of ['who won the football', 'what is the weather today', 'asdfgh', '???', 'can you visit our factory', 'who is the founder', 'are you hiring', 'how much sugar is in it', 'tell me a joke']) {
+  for (const q of ['who won the football', 'what is the weather today', 'asdfgh', '???', 'can you visit our factory', 'who is the founder', 'how much sugar is in it', 'tell me a joke']) {
     const r = reply(q);
     assert.equal(r.id, 'unknown', q);
     assert.ok(r.links[0][1].startsWith('enquiry.html?message='), q);

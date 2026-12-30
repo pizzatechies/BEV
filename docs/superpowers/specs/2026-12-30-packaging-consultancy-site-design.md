@@ -76,16 +76,16 @@ The owner asked for About on its own page, a multipage site, and an AI chatbot f
 - About uses only facts the owner has given. There is no visible placeholder; a hidden section is ready for more.
 - The assistant answers from written FAQs and the finder's own notes, in the browser. A generative model needs a
   secret key, which a static site cannot hide, so it would need a small server. The window says the answers are
-  automated. `Site.reply(question, memory)` is the one function to replace if a model is added later.
+  automated.
 
 ## AI answers
 
-The owner then asked for a real AI model.
+The owner then asked for a real AI model, not on Render, and then for it to be on GitHub.
 
-- Claude answers from the same FAQs and notes, through a small Node server. GitHub Pages cannot keep a key
-  secret. The owner does not want it on Render; the host is still to be chosen.
-- The model returns text plus names of drinks, packs and pages. The site turns those names into its own links and
-  pictures, so the model cannot add a link of its own.
-- It never states prices, timings, clients or other facts about the company that are not on the site.
-- Written answers remain the fallback, so a sleeping or broken server is never a dead end.
-- The window says that answers are written by AI and can be wrong.
+- GitHub Pages can't run a server or keep a key secret, so a model such as Claude can't write the answers there.
+- Instead, a small language model is served with the site and runs in the visitor's browser, in a worker. It compares the
+  question with about 600 known ones and picks a written answer. It never writes text, so it can't invent facts.
+- On 50 new questions kept aside until the end it picked the right answer for 35. The word matching it replaces got 20.
+- Trade-off: a 13 MB download. It waits until the assistant is opened, and is skipped when the visitor is saving data.
+- Comparing words remains the fallback, so a slow connection or an old browser is never a dead end.
+- The window says that AI picks the answers and can pick wrong.

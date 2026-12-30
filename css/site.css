@@ -300,6 +300,8 @@ select{appearance:none;padding-right:38px;background:var(--white) url("data:imag
 
 footer{display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding:36px var(--edge);background:var(--deep);color:var(--white)}
 .credit{flex-basis:100%;padding-top:18px;border-top:1px solid rgb(255 255 255/.2);font-size:16px}
+.credit a{color:var(--golden);font-weight:600}
+@media (max-width:899px){footer{padding-bottom:104px}} /* room for the assistant's button */
 
 @media(min-width:620px){
   .enquiry form{grid-template-columns:1fr 1fr}
@@ -372,6 +374,7 @@ footer{display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding:36px
   .enquiry-side{display:flex;flex-direction:column}
   /* The form is on the right, so the assistant moves to the left. */
   body:has(.enquiry) .chat{right:auto;left:16px;justify-items:start}
+  body:has(.enquiry) .credit{text-align:right}
   .enquiry-side .shot{display:block;align-self:center;margin-top:auto}
 }
 @media(prefers-reduced-motion:reduce){

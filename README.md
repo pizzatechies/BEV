@@ -39,35 +39,25 @@ What a visitor picks in the finder, or asks the assistant about, is filled in fo
 
 ## The assistant
 
-"Ask a question" opens an assistant. It can answer in two ways:
+"Ask a question" opens an assistant that picks the best of the written answers in `js/faq.js` and `js/data.js`.
+It runs on GitHub Pages with the rest of the site: no server, no key, and nothing to pay per question.
 
-- **Written answers**, in the visitor's browser, from the FAQs in `js/faq.js` and the format notes in `js/data.js`.
-  It matches words, costs nothing and sends nothing anywhere.
-- **AI answers**, written by Claude from the same FAQs and notes. A small server in `server/` holds the Claude key,
-  because anything on the website itself can be read by anyone.
+- A small AI language model ([all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2),
+  Apache 2.0) runs in the visitor's browser. It finds the known question closest in meaning to the one typed.
+- It picks answers and never writes its own, so it can't make up a price or a promise. It can pick the wrong answer.
+- The model is a 13 MB download, made when a visitor first opens the assistant. Until it arrives, and for visitors who
+  save data or are on a very slow connection, the assistant compares words instead, which works less well.
+- Questions typed are not sent anywhere, unless the visitor chooses "Send this question".
 
-The website uses AI answers when `SERVER` in `js/ai.js` holds the server's address. If the server is asleep, over its
-limit or broken, the visitor gets the written answer instead.
+To teach it another way of asking something, add a line to `js/asks.js`. To give it a new answer, add an entry to
+`js/faq.js` too. Then run this, and commit the files it changes in `model/`:
 
-To teach it something, add an entry to `js/faq.js`. Both kinds of answer use it. `words` are single words that point to
-that answer and `phrases` are exact runs of words. `chatOnly: true` keeps an entry off the FAQs page. Add the question
-to `tests/assistant.test.js` too, so that later edits can't break it.
+```bash
+npm run teach
+```
 
-### Putting the server online
-
-1. Create a key at [platform.claude.com](https://platform.claude.com), and set a monthly spending limit there.
-2. On any host that runs Node 22 or later, set up this repository with:
-   - build command: `npm ci --prefix server`
-   - start command: `node server/index.js`
-   - environment variable `ANTHROPIC_API_KEY`: the key. Type it into the host's settings, never into this repository.
-3. Put the server's address, without a slash at the end, in `SERVER` in `js/ai.js`.
-
-`/health` on the server shows whether it has a key, and the status code of the last failure: 401 means the key was
-rejected, 429 too many requests, and 400 often means the account has run out of credit.
-
-It answers up to 100 questions a day (`DAILY_QUESTIONS` on the server), 40 from one visitor. That count restarts with the
-server, so the spending limit in step 1 is the one to rely on. Questions are never written to the server's log.
-Changing the website's address means setting `ALLOWED_ORIGINS` on the server to the new one.
+In `js/faq.js`, `words` are single words that point to that answer and `phrases` are exact runs of words. `chatOnly: true`
+keeps an entry off the FAQs page. The model reads English only.
 
 ## Where things are
 
@@ -76,7 +66,8 @@ Changing the website's address means setting `ALLOWED_ORIGINS` on the server to 
 | Drinks, verdicts and notes in the format finder | `js/data.js` |
 | Questions and answers, on the FAQs page and in the assistant | `js/faq.js` |
 | How the assistant matches questions, and its window | `js/assistant.js`, `js/chat.js` |
-| What the AI is told, and its limits | `server/answer.js`, `server/limits.js` |
+| Other ways of asking each question | `js/asks.js`, then `npm run teach` |
+| The AI model and how it starts | `model/`, `js/meaning.js`, `js/ai.js` |
 | Wording everywhere else | the page's `.html` file |
 | Colours (jungle green, golden yellow), type, layout | `css/site.css` |
 | Movement | `js/motion.js` |
@@ -86,8 +77,7 @@ Changing the website's address means setting `ALLOWED_ORIGINS` on the server to 
 
 `npm test` needs only Node. It checks that every drink and pack has a verdict, a note and its photos, that
 text is readable on the theme colours, that enquiry messages arrive intact, that the pages match and every link
-works, that the assistant gives the right answer to more than 100 questions, and that its server
-turns away anything it shouldn't answer.
+works, and that the assistant gives the right answer to more than 100 questions, with and without the AI model.
 
 ## Logo
 

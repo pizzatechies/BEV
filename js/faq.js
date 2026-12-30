@@ -1,6 +1,7 @@
 // The questions on the FAQs page. The assistant answers from the same list, so edit them once, here.
 // `words` and `phrases` are what visitors might type. `chatOnly` answers are not shown on the page.
 // `over` answers win even when the question also names a drink and a pack. `light` ones give way to any other.
+// A `first` answer wins whenever one of its words is used.
 (function (root) {
   const Site = (root.Site = root.Site || {});
   const ENQUIRY = ['Send an enquiry', 'enquiry.html'];
@@ -119,7 +120,7 @@
       link: ENQUIRY, words: 'address location located based office country countries city region kenya nairobi uganda tanzania zambia nigeria ghana ethiopia rwanda africa', phrases: ['where are you', 'which countries', 'do you work in', 'do you operate'],
     },
     {
-      id: 'wine-sparkling', chatOnly: true, over: true, q: 'What about sparkling wine?',
+      id: 'wine-sparkling', chatOnly: true, over: true, first: true, q: 'What about sparkling wine?',
       a: 'The finder rates still wine only. Sparkling wine is under more pressure than most soft drinks, so it needs heavy glass made for it, or a can approved for that pressure. Tell us about yours and we will look into it.',
       link: ENQUIRY, words: 'prosecco champagne cava', phrases: ['sparkling wine', 'fizzy wine'],
     },
@@ -144,6 +145,36 @@
       link: FINDER, words: '', phrases: ['what is pet', 'what does pet', 'what is a pet'],
     },
     {
+      id: 'hotfill', chatOnly: true, q: 'What is hot filling?',
+      a: 'The drink goes in hot, and its heat makes the inside of the pack safe. Then the pack is sealed and cooled. Cooling pulls inwards on the pack, and the heat softens ordinary PET, so the pack has to be made for it.',
+      link: FINDER, over: true, words: '', phrases: ['hot fill', 'hot filling', 'hot filled', 'fill it hot', 'filled hot'],
+    },
+    {
+      id: 'pasteurise', chatOnly: true, q: 'What does pasteurising do?',
+      a: 'It heats the drink enough to stop it spoiling. That happens either just before filling or in the sealed pack. The second way needs a pack that stands the heat and pressure, so it rules some packs out. Whether your drink needs it depends on the recipe, and a food safety specialist should confirm it.',
+      link: FINDER, words: 'pasteurise pasteurize pasteurised pasteurized pasteurising pasteurizing pasteurisation pasteurization pasteuriser', phrases: [],
+    },
+    {
+      id: 'closures', chatOnly: true, q: 'Which cap or closure should I use?',
+      a: 'It depends on the pressure in the pack, how much oxygen you can let in, and whether people will close it again. Crown caps hold fizz well but don’t reseal. Screw caps do. Still wine is sold under both cork and screw cap. The closure is tested together with the pack.',
+      link: ENQUIRY, words: 'closure closures cork corks lid lids cap caps', phrases: ['screw cap', 'crown cap', 'crown cork'],
+    },
+    {
+      id: 'glass-colour', chatOnly: true, over: true, q: 'Does the colour of the glass matter?',
+      a: 'Yes, for drinks that light can spoil, such as beer. Brown glass keeps out most of the light that does the harm, green glass much less, and clear glass almost none. A box around the bottle also helps.',
+      link: FINDER, words: '', phrases: ['brown glass', 'green glass', 'clear glass', 'amber glass', 'brown or green', 'green or brown', 'colour glass', 'color glass', 'colour of the glass', 'color of the glass', 'coloured glass'],
+    },
+    {
+      id: 'returnable', chatOnly: true, over: true, q: 'Should I use returnable bottles?',
+      a: 'They can cut cost and waste when the bottles come back often and don’t travel far. You need a way to collect, wash and inspect them, and a stronger bottle that lasts many trips.',
+      link: ENQUIRY, words: 'returnable refillable', phrases: ['returnable bottles', 'refillable bottles', 'refill bottles', 'reuse bottles', 'reuse the bottles', 'wash and reuse'],
+    },
+    {
+      id: 'jobs', chatOnly: true, over: true, q: 'Do you have any jobs?',
+      a: 'This site doesn’t list any jobs. You can ask the team by email at info@beveragesafricaltd.com.',
+      link: ENQUIRY, words: 'job jobs vacancy vacancies hiring career careers internship recruit recruiting', phrases: ['work for you', 'join your team', 'your cv', 'my cv'],
+    },
+    {
       id: 'artwork', chatOnly: true, over: true, q: 'Do you design labels and artwork?',
       a: 'Artwork isn’t one of the services listed on this site. Ask the team, and say what you already have.',
       link: ENQUIRY, words: 'artwork graphic branding logo designer', phrases: ['design a', 'design my', 'design our', 'design the', 'design labels', 'label design'],
@@ -155,7 +186,7 @@
     },
     {
       id: 'robot', chatOnly: true, q: 'Are you a real person?',
-      a: 'No, I am an automated assistant. I answer from this site’s FAQs and format notes. For anything else, the team can answer by email.',
+      a: 'No, I am an automated assistant. I look for the closest of this site’s written answers, and I can pick the wrong one. For anything else, the team can answer by email.',
       link: ENQUIRY, words: 'robot bot chatbot ai artificial automated chatgpt', phrases: ['are you real', 'are you human', 'are you a person', 'are you a real person', 'are you a human'],
     },
     {

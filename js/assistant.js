@@ -25,7 +25,7 @@
   };
   const COMMON = new Set('a an and are about at be but by can could did do does for from get go had has have how i if im in into is it its me my no of off on or our out please put should so some tell that the their them then there these they this to too up us use using want was we what when where which who why will with work would you your explain help need like make any'.split(' '));
 
-  const ENOUGH = 2; // one word that belongs to an answer
+  const ENOUGH = 2; // one word that belongs to an answer, or an example that is fairly alike
 
   const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const has = (text, phrase) => ` ${text} `.includes(` ${phrase} `);
@@ -72,22 +72,75 @@
     return Object.keys(PACK_WORDS).filter((id) => packs.includes(id));
   }
 
-  function findFaq(text) {
+  // Compares the whole question with every example in js/asks.js and returns how alike the closest
+  // topic is, from 0 to 1. Words and pairs of words that few topics use count for more.
+  const terms = (text) => {
+    const words = plain(text).replace(/\b\d+\b/g, '0').split(' ').filter(Boolean).map(stem); // any number is as good as another
+    return [...new Set([...words, ...words.slice(1).map((w, i) => `${words[i]} ${w}`)])];
+  };
+  const examples = [
+    ...Site.faq.map((f) => [f.id, f.q]),
+    ...Object.entries(Site.asks).flatMap(([id, asks]) => asks.map((q) => [id, q])),
+  ].map(([id, q]) => ({ id, terms: terms(q) }));
+  const topics = {};
+  for (const e of examples) for (const t of e.terms) (topics[t] ||= new Set()).add(e.id);
+  const rarity = (t) => Math.log((Object.keys(Site.asks).length + 1) / (topics[t]?.size || 0.5)) ** 2 * (t.includes(' ') ? 0.6 : 1);
+  const weigh = (list) => new Map(list.map((t) => [t, rarity(t)]));
+  const size = (weights) => Math.sqrt([...weights.values()].reduce((sum, w) => sum + w * w, 0));
+  for (const e of examples) {
+    e.weights = weigh(e.terms);
+    e.size = size(e.weights);
+  }
+
+  // Drinks are set aside: "why does my juice go off" and "why does my beer go off" are one question.
+  const drinkTerms = new Set(DRINK_WORDS.flatMap(([, words]) => words.join(' ').split(' ')).map(stem));
+
+  function likeness(text) {
+    const asked = weigh(terms(text.split(' ').filter((w) => !drinkTerms.has(stem(w))).join(' ')));
+    const length = size(asked) || 1;
+    const alike = {};
+    for (const e of examples) {
+      let shared = 0;
+      for (const [t, w] of asked) if (e.weights.has(t)) shared += w * w;
+      (alike[e.id] ||= []).push(shared / (length * e.size));
+    }
+    // The closest example decides, and other close ones on the same topic add a little.
+    return Object.fromEntries(Object.entries(alike).map(([id, scores]) => {
+      const [first, second = 0, third = 0] = scores.sort((a, b) => b - a);
+      return [id, (first + 0.25 * second + 0.1 * third) / 1.35];
+    }));
+  }
+
+  // How far to trust each way of comparing: what an answer's own words and a likeness are worth, and how alike a question has to
+  // be to get an answer at all, when it also names a drink or pack, and to beat the format finder.
+  const BY_WORDS = { words: 6, worth: 16, enough: 0.19, named: 0.3, sure: 0.52, beats: 2 };
+  const BY_MEANING = { words: 2, worth: 16, enough: 0.45, named: 0.6, sure: 0.6, beats: 0.8 };
+
+  // The answer that fits best, by its own words and by the examples. `meant` is the AI model's
+  // comparison, when it is ready. `score` is ENOUGH or more when the answer is worth giving.
+  function findFaq(text, meant) {
     const words = text.split(' ').map(stem);
-    let best = { score: 0 };
+    const alike = meant || likeness(text);
+    const trust = meant ? BY_MEANING : BY_WORDS;
+    let best = { score: 0, alike: 0, trust };
     for (const f of entries) {
       const hits = new Set(words.filter((w) => f.stems.has(w))).size;
       const phrases = f.phrases.filter((p) => has(text, p)).length;
       const own = words.filter((w) => f.own.has(w)).length;
-      let score = hits * 2 + phrases * 3 + own * 0.5;
+      const named = f.unless?.some((w) => has(text, w)) ? 0 : hits * 2 + phrases * 3 + own * 0.5;
+      let score = Math.min(named, trust.words) + (f.first && named >= ENOUGH ? 20 : 0) + alike[f.id] * trust.worth;
       // Greetings and "which pack?" give way to anything more particular.
-      if (f.unless?.some((w) => has(text, w))) score = 0;
-      if (f.light) score = Math.min(score, ENOUGH - 0.1);
+      if (f.light && alike[f.id] < trust.sure) score = Math.min(score, ENOUGH - 0.1);
       if (text === plain(f.q)) score += 100;
-      if (score > best.score) best = { ...f, score };
+      if (score > best.score) best = { ...f, score, named: named >= ENOUGH, alike: alike[f.id], trust };
     }
-    return best;
+    const offTopic = meant ? alike['-'] >= Math.max(...Object.values(alike)) : alike['-'] * trust.worth > best.score;
+    return offTopic ? { score: 0, alike: 0, trust } : best;
   }
+
+  // "I make beer" and "tell me about cartons" ask nothing more particular.
+  const names = new Set([...DRINK_WORDS.flatMap(([, words]) => words), ...Object.values(PACK_WORDS).flat()].join(' ').split(' '));
+  const onlyNames = (text) => text.split(' ').every((w) => COMMON.has(w) || names.has(w));
 
   const finderLink = (drink, pack) => ['See it in the format finder', `index.html?drink=${drink}${pack ? `&pack=${pack}` : ''}`];
   const enquire = (drink, pack) => ['Enquire about this', `enquiry.html?drink=${drink}${pack ? `&pack=${pack}` : ''}`];
@@ -120,49 +173,26 @@
 
   const passOn = (question) => ['Send this question', `enquiry.html?message=${encodeURIComponent(question.trim().slice(0, 300))}`];
 
-  const PAGES = {
-    finder: ['Open the format finder', 'index.html'],
-    services: ['See our services', 'services.html'],
-    'how-we-work': ['See how we work', 'how-we-work.html'],
-    faq: ['Read the FAQs', 'faq.html'],
-    about: ['About us', 'about.html'],
-    enquiry: ['Send an enquiry', 'enquiry.html'],
-  };
-
-  // Turns the AI's answer into the same shape as a written one. It names drinks, packs and pages, and
-  // anything the site doesn't know is dropped, so it can't put a link or picture of its own on the page.
-  Site.fromAI = (question, said, memory = {}) => {
-    const drink = Object.hasOwn(Site.drinks, said.drink) ? said.drink : undefined;
-    const packs = (Array.isArray(said.packs) ? said.packs : []).filter((p) => Object.hasOwn(Site.packs, p)).slice(0, 2);
-    const links = [];
-    if (drink && packs.length) links.push(...rate(drink, packs).links);
-    else if (Object.hasOwn(PAGES, said.page)) links.push(PAGES[said.page]);
-    if (said.passOn) links.splice(1, 1, passOn(question));
-    return {
-      id: 'ai',
-      text: String(said.text).replace(/\n{2,}/g, '\n').trim(),
-      links,
-      packs: drink ? packs : [],
-      memory: { ...memory, ...(drink && { drink }), ...(packs[0] && { pack: packs[0] }) },
-    };
-  };
-
-  // `memory` is what the last answer was about, so "what about glass?" makes sense.
-  Site.reply = (question, memory = {}) => {
+  // `memory` is what the last answer was about, so "what about glass?" makes sense. `meant` is the AI
+  // model's comparison (js/ai.js); without it, words are compared.
+  Site.reply = (question, memory = {}, meant) => {
     const text = plain(question).split(' ').map(spelt).join(' ');
     const drink = findDrink(text);
     const packs = findPacks(text);
-    const faq = findFaq(text);
+    const faq = findFaq(text, meant);
+    const { trust } = faq;
     const answer = () => ({ id: faq.id, text: faq.a, links: faq.link ? [faq.link] : [], memory: { ...memory, ...(drink && { drink }) } });
 
-    if (faq.score >= 100) return answer();
-    if (faq.score >= ENOUGH && faq.over) return answer();
-    if (drink && packs.length) return rate(drink, packs);
+    if (faq.score >= 100) return { ...answer(), exact: true };
+    if (faq.score >= ENOUGH && faq.over && faq.named) return answer();
+    if (drink && packs.length) return faq.alike > trust.beats ? answer() : rate(drink, packs);
+    // Naming a drink or a pack says more than a loose likeness to an example.
+    const general = !((drink || packs.length) && onlyNames(text)) && faq.score >= ENOUGH && (faq.named || faq.alike > (drink || packs.length ? trust.named : trust.enough));
     // A short question with one half missing carries on from the last one.
-    const follows = text.split(' ').length <= 5 && faq.score < ENOUGH;
+    const follows = text.split(' ').length <= 5 && !(general && (faq.named || faq.alike > trust.sure));
     if (follows && packs.length && memory.drink) return rate(memory.drink, packs);
     if (follows && drink && memory.pack) return rate(drink, [memory.pack]);
-    if (faq.score >= ENOUGH) return answer();
+    if (general) return answer();
     if (drink) return aboutDrink(drink);
     if (packs.length) return aboutPacks(packs);
     if (faq.light && faq.score >= 1) return answer();

@@ -4,10 +4,8 @@
   const { reply, store, showPack, shotHtml, packs, drinks, fits } = Site;
   const START = ['Can I put wine in a can?', 'How much does it cost?', 'I don’t have a filling line'];
   const OTHERS = ['Which pack is the most sustainable?', 'How long does a project take?', 'What do you need from me to start?'];
-  const askAI = Site.connectAI();
-  const ABOUT = askAI
-    ? 'Answers by AI (Claude), which can be wrong. Don’t share private details.'
-    : 'Automated answers from our FAQs and format notes';
+  const ABOUT = 'Automated answers from our FAQs and format notes';
+  const ABOUT_AI = 'Our written answers, picked by AI in your browser. It can pick wrong.';
   const WELCOME = { text: 'Hello. Ask me which pack suits your drink, how a project runs, or what it takes to start.', chips: START };
 
   const make = (tag, props = {}, ...children) => {
@@ -76,7 +74,9 @@
     return el;
   }
 
+  let compare;
   function setOpen(open, focus = true) {
+    if (open) compare ||= Site.startAI(() => { box.querySelector('#chat-about').textContent = ABOUT_AI; });
     state.open = open;
     save();
     panel.hidden = !open;
@@ -99,19 +99,20 @@
     save();
     // Questions sent quickly are answered in order.
     busy = busy.then(async () => {
-      const written = reply(asked, state.memory);
+      let answer = reply(asked, state.memory);
       const thinking = make('div', { className: 'thinking', innerHTML: mark });
-      if (askAI || Site.moving()) {
-        log.append(thinking);
-        log.scrollTop = log.scrollHeight;
+      log.append(thinking);
+      log.scrollTop = log.scrollHeight;
+      const pause = new Promise((done) => { setTimeout(done, Site.moving() ? 650 : 0); });
+      if (!answer.exact) {
+        const meant = await compare(asked, answer.suggest, () => {
+          thinking.append(make('p', { textContent: 'The assistant is still loading. This can take a minute on a slow connection.' }));
+        });
+        if (meant) answer = reply(asked, state.memory, meant);
       }
-      const answered = askAI
-        ? await askAI(asked, state.entries, state.memory, written, () => {
-          thinking.append(make('p', { textContent: 'The assistant is starting up. This can take a minute.' }));
-        })
-        : await new Promise((done) => { setTimeout(done, Site.moving() ? 650 : 0, written); });
+      await pause;
       thinking.remove();
-      const { memory, suggest, text, links, packs: shown } = answered;
+      const { memory, suggest, text, links, packs: shown } = answer;
       state.memory = memory;
       const entry = { text, links, packs: shown, drink: memory.drink, chips: suggest ? OTHERS : [] };
       state.entries.push(entry);
