@@ -6,7 +6,6 @@ One page, no build step. Open `index.html` in a browser, or put the whole folder
 
 Search `index.html` for `todo`. Each placeholder is marked with it, and shows on the page with a dashed outline:
 
-- Email address: change `hello@example.com` in the two links **and** in `data-email` on the form
 - About text
 
 Then read the services, project stages and format notes as if a client were holding you to them. They are
@@ -19,6 +18,9 @@ pick the branch and `/ (root)`, and save. The site appears at `https://pizzatech
 minute or two, and every push to that branch updates it.
 
 ## Getting enquiries
+
+Enquiries go to `info@beveragesafricaltd.com`. To change that, edit the two links and `data-email` on the form in
+`index.html`.
 
 As it stands, "Send an enquiry" opens the visitor's email app with the message written, and shows the text
 to copy in case it doesn't. To receive enquiries directly, put the address of a form service that accepts
