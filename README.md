@@ -13,6 +13,12 @@ Search `index.html` for `todo`. Each placeholder is marked with it, and shows on
 Then read the services, project stages and format notes as if a client were holding you to them. They are
 drafts written from general packaging knowledge, not from your company's records.
 
+## Hosting on GitHub Pages
+
+In the repository on GitHub: Settings, Pages, then under "Build and deployment" choose "Deploy from a branch",
+pick the branch and `/ (root)`, and save. The site appears at `https://pizzatechies.github.io/BEV/` after a
+minute or two, and every push to that branch updates it.
+
 ## Getting enquiries
 
 As it stands, "Send an enquiry" opens the visitor's email app with the message written, and shows the text
